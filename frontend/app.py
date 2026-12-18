@@ -8,7 +8,7 @@ from analytics_ui import analytics_tab
 
 
 st.title("Financial Management System")
-tab1, tab2 = st.tabs(["Add/Update", "Analytics"])
+tab1, tab2, tab3 = st.tabs(["Add/Update", "Analytics by Category", "Analytics By Months"])
 
 with tab1:
     add_update_tab()

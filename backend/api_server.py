@@ -1,11 +1,12 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from datetime import date
+from datetime import date, datetime
 from typing import List
 from db_handler import fetch_expenses
 from db_handler import insert_expense
 from db_handler import delete_expenses_for_date
 from db_handler import fetch_expenses_range
+from db_handler import fetch_all_records
 
 
 
@@ -19,6 +20,49 @@ class Expense(BaseModel):
 class Analytics(BaseModel):
     start_date: date
     end_date: date
+
+class Analytics_months(BaseModel):
+    expense_date: date
+    amount: float
+    category: str
+    notes: str
+
+
+# from datetime import date, datetime
+# from fastapi import HTTPException
+
+
+def _parse_month_name(expense_date) -> str:
+    if isinstance(expense_date, (date, datetime)):
+        return expense_date.strftime("%B")
+    return date.fromisoformat(str(expense_date)).strftime("%B")
+
+@app.get("/expenses")
+def expense_all_details():
+    expenses = fetch_all_records()
+
+    if expenses is None:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to retrieve expense summary from the database.",
+        )
+
+    get_total = sum(row["amount"] for row in expenses)
+
+    monthly_totals: dict[str, float] = {}
+    for item in expenses:
+        month_name = _parse_month_name(item["expense_date"])
+        if get_total > 0:
+            monthly_totals[month_name] = (monthly_totals.get(month_name, 0.0) + item["amount"])/get_total * 100
+
+    monthly_breakdown = [
+        {"month": month, "percentage": percentage}
+        for month, percentage in monthly_totals.items()
+    ]
+
+    return {
+        "monthly_breakdown": monthly_breakdown,
+    }
 
 
 @app.get("/expenses/{expense_date}", response_model=List[Expense])

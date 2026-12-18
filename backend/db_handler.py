@@ -28,8 +28,9 @@ def fetch_all_records():
     with get_db_cursor() as cursor:
         cursor.execute(query)
         expenses = cursor.fetchall()
-        for expense in expenses:
-            print(expense)
+        return expenses
+        # for expense in expenses:
+            # print(expense)
 
 
 def fetch_expenses(expense_date):

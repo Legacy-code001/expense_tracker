@@ -33,7 +33,7 @@ def analytics_tab():
         df_sorted = df.sort_values(by="Percentage", ascending=False)
         
 
-        st.title("EXxpense Breakdown by category")
+        st.title("Expense Breakdown by category")
 
         st.bar_chart(data=df_sorted.set_index("Category")["Percentage"], width=0, use_container_width=True)
 
