@@ -52,16 +52,20 @@ def expense_all_details():
     monthly_totals: dict[str, float] = {}
     for item in expenses:
         month_name = _parse_month_name(item["expense_date"])
-        if get_total > 0:
-            monthly_totals[month_name] = (monthly_totals.get(month_name, 0.0) + item["amount"])/get_total * 100
+        monthly_totals[month_name] = (monthly_totals.get(month_name, 0.0) + item["amount"])
+        
 
     monthly_breakdown = [
-        {"month": month, "percentage": percentage}
-        for month, percentage in monthly_totals.items()
-    ]
 
+        {
+            "month": month, 
+            "total": total, 
+            "percentage": round((total/get_total) * 100, 2) if get_total > 0 else 0
+        }
+        for month, total in monthly_totals.items() 
+    ]
     return {
-        "monthly_breakdown": monthly_breakdown,
+        "monthly_breakdown": monthly_breakdown, 
     }
 
 
